@@ -1,0 +1,3 @@
+代号,名称,处理器,解锁方案,解锁方案_frp,分区类型,boot分区,是否可以按键进9008,结束标志,,
+[product],[model],[cpu],[blplan],[blplan_frp],[parlayout],[bootpar],[presskeytoedl],[done],,
+[NX701J],（临时Root）【努比亚】Z40Pro；【中兴】Axon40Ultra，Axon41Ultra,骁龙8Gen1,n,n,ab_rec,boot,y,,,

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "name": "Z40pro Toolbox",
+  "updated": "2026-12-20",
+  "device": {
+    "model": "NX701J",
+    "build_display": "MyOS14.5.20_NX701J",
+    "ota_fingerprint": "ZTE/CN_P898A11/P898A11:14/UKQ1.230917.001/20251023.142349:user/release-keys",
+    "security_patch": "2025-08-01",
+    "kernel_release": "5.10.226-android12-9-00047-g4968e29b7f92-ab12786767",
+    "sdk": 34
+  },
+  "safety": {
+    "max_tries": 1,
+    "min_battery": 25,
+    "min_uptime_sec": 60,
+    "log_limit_kb": 1024
+  },
+  "payload_root": "/data/local/tmp",
+  "payloads": [
+    { "name": "lspriv_test", "size": 244088, "md5": "bcef5ced145698cbd660f7e4b13bb36a", "sha256": "ce56457656833d4cba6e72e3b2249f5aa7c67310957a9b31d5a10ba0550830bf", "mode": "755" },
+    { "name": "libhookfd.so", "size": 6456, "md5": "5fa8fcbc4d8551cd3d5ce4d5b9ed0fa9", "sha256": "b17d36fea18dfffcf4afd816c9e06613fc40ae942c5ab601fe03a05f6c31fa0c", "mode": "644" },
+    { "name": "profile.bin", "size": 1910, "md5": "c87f6e1581a59eab74a771679657e6f7", "sha256": "53e61cd99c105cc178b5bd971d1df3ea6f1bb2657b62c9bd0319dbb2875c7d88", "mode": "644" },
+    { "name": "ksud", "size": 2561, "md5": "c0f17874c22721d9c317fc0f256a5ac0", "sha256": "adfa986beeeaf3894a6ea2b05c4050b4bf65d5c436600599ffffe4c07fbb314c", "mode": "755" },
+    { "name": "rootd4", "size": 24744, "md5": "846a5375533e8396982063ba07522c12", "sha256": "207f36ac3b2b58333488b7824c34f07a6d71aef22f34ebd913179bd353fb7be6", "mode": "755" },
+    { "name": "su2", "size": 15800, "md5": "e987b4bb5c5920515285b72166618dbe", "sha256": "582961553653805ef1eb7e8c9a82e8083a0d8084e2c58a1612c3399d68a1ab74", "mode": "755" },
+    { "name": "suinject.sh", "size": 2161, "md5": "6809c00073eb7f1d605c26aa4cfbc5df", "sha256": "7baff08bb49faea5a68096c38a6a8e7a781bff0b496abace429f47a9a91a1e0a", "mode": "755" },
+    { "name": "watchdog.sh", "size": 1849, "md5": "2686fd7caa8c292a69d460dd037a14e6", "sha256": "67c4e633cf68060f9c1b37fb077aaecaf9c1c60936d513b44f9f3d61fc3a1e4b", "mode": "755" },
+    { "name": "restart_rootd.sh", "size": 1629, "md5": "3cd908c7f848a72dab6ee8d9d326977b", "sha256": "f3763b45df2e7d6d263ce3dc7437cbe3d8a5aad5ae81e6c751030fc9bc3d6080", "mode": "755" },
+    { "name": "modules.sh", "size": 1420, "md5": "0370891dc4b43b612d7056f9e51c4f8f", "sha256": "d57031ace314c660257dd4578d094ed6915f1d6dd90d9c395626c998029652bc", "mode": "755" }
+  ],
+  "optional_payloads": [
+    { "name": "profile.bin.stages1", "size": 1910, "md5": "600a6a56642f9b3261d100ecb98fd6d7", "sha256": "e43682f20e21ea97ca4ae9215a80e16a400681fff6a463e4ae340d6a25fafbff", "mode": "644" }
+  ],
+  "manager": {
+    "file": "res/temproot-manager-v2.8.apk",
+    "package": "org.temproot.manager",
+    "versionName": "2.8",
+    "versionCode": 10,
+    "size": 172646,
+    "sha256": "b2243a2b25b996d90ab2fff43fc62579198c108d75885aa35a3e596c851b304f"
+  },
+  "runtime": {
+    "moduled_sha256": "37fc566ed342218e6ab0a6e7a7cc636b32e3f2a1ed95c0af764ec184e1570fc1",
+    "moduled_size": 25728,
+    "moduled_path": "/data/adb/moduled/moduled",
+    "bootstrap_dir": "/data/adb/modules/moduled_runtime"
+  },
+  "core_files": {
+    "pc_root.ps1": "53e44652174ab3def8ed1374b7234d5cc51dd932ccb96d3fa150474e3087781f"
+  }
+}

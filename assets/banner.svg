@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Z40pro工具箱">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#101b2e"/>
+      <stop offset="1" stop-color="#0a101a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#39d0ff"/>
+      <stop offset="0.55" stop-color="#6ee7b7"/>
+      <stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <circle cx="1110" cy="70" r="190" fill="#39d0ff" fill-opacity="0.06"/>
+  <circle cx="1180" cy="310" r="150" fill="#6ee7b7" fill-opacity="0.05"/>
+
+  <!-- terminal chrome -->
+  <rect x="56" y="48" width="1168" height="264" rx="18" fill="#0d1625" stroke="#2b3f5c" stroke-width="2"/>
+  <rect x="56" y="48" width="1168" height="44" rx="18" fill="#132036"/>
+  <rect x="56" y="76" width="1168" height="16" fill="#132036"/>
+  <circle cx="88" cy="70" r="6" fill="#ff5f57"/>
+  <circle cx="110" cy="70" r="6" fill="#febc2e"/>
+  <circle cx="132" cy="70" r="6" fill="#28c840"/>
+  <text x="170" y="76" font-family="Consolas, 'Cascadia Mono', 'Microsoft YaHei', monospace" font-size="15" fill="#8298b8">Z40pro工具箱.bat  —  NX701J / Windows</text>
+
+  <!-- command prompt line -->
+  <text x="92" y="140" font-family="Consolas, 'Cascadia Mono', monospace" font-size="19" fill="#6ee7b7">C:\Z40pro工具箱&gt;</text>
+  <text x="300" y="140" font-family="Consolas, 'Cascadia Mono', monospace" font-size="19" fill="#c9d8ee">Z40pro工具箱.bat</text>
+
+  <!-- title -->
+  <text x="92" y="220" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="68" font-weight="800" fill="#f4f8ff" filter="url(#glow)">Z40pro工具箱</text>
+  <rect x="94" y="238" width="390" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <!-- subtitle -->
+  <text x="94" y="280" font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="22" fill="#a9bad2">努比亚 Z40 Pro（NX701J） · Windows 便携临时 Root 工具箱</text>
+
+  <!-- right badges -->
+  <g font-family="Consolas, 'Cascadia Mono', 'Microsoft YaHei', monospace" font-size="15">
+    <rect x="900" y="112" width="282" height="148" rx="12" fill="#09111d" stroke="#243650"/>
+    <text x="924" y="146" fill="#6ee7b7">$ ./status --check</text>
+    <text x="924" y="176" fill="#8298b8">device      <tspan fill="#e2ecf9">NX701J  ·  Android 14</tspan></text>
+    <text x="924" y="202" fill="#8298b8">kernel      <tspan fill="#e2ecf9">5.10.226</tspan></text>
+    <text x="924" y="228" fill="#8298b8">platform    <tspan fill="#e2ecf9">Windows 10 / 11</tspan></text>
+    <circle cx="1162" cy="140" r="5" fill="#6ee7b7"/>
+  </g>
+
+  <!-- bottom tags -->
+  <g font-family="'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" font-weight="600">
+    <rect x="94" y="302" width="112" height="28" rx="14" fill="#16324a"/>
+    <text x="150" y="321" fill="#8fe3ff" text-anchor="middle">单 BAT 入口</text>
+    <rect x="218" y="302" width="112" height="28" rx="14" fill="#163a35"/>
+    <text x="274" y="321" fill="#8df0cb" text-anchor="middle">环境隐藏</text>
+    <rect x="342" y="302" width="112" height="28" rx="14" fill="#3a3416"/>
+    <text x="398" y="321" fill="#f7dc6f" text-anchor="middle">模块管理</text>
+    <rect x="466" y="302" width="112" height="28" rx="14" fill="#2b2344"/>
+    <text x="522" y="321" fill="#c9b6ff" text-anchor="middle">AGPL-3.0</text>
+  </g>
+</svg>

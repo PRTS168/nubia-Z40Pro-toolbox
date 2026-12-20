@@ -1,0 +1,17 @@
+# 本地运行产物
+bin/logs/
+bin/log/
+bin/tmp/
+bin/forensics/
+bin/res/*/bak/
+bin/res/*/screenshots/
+bin/res/*/snapshots/
+*.log
+
+# 用户自行获取的第三方负载（不随仓库分发）
+bin/payload/lspriv_test
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini

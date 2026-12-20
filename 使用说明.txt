@@ -1,0 +1,213 @@
+﻿Z40pro工具箱 v2.0.0 使用说明
+====================================================================
+
+一、这是什么
+Z40pro工具箱是面向 NX701J（努比亚 Z40 Pro / Axon40 Ultra）临时 Root 方案的 Windows 便携工具箱。
+界面语言、主题色、输入交互与日志窗口沿用中兴家族工具箱（BFF）风格，全部功能收敛在单个
+「Z40pro工具箱.bat」入口里，换电脑无需安装，插上 USB 或连接无线 ADB 即可使用。
+
+重要红线（请先看）：
+1. 本工具箱不刷机、不写分区、不解锁 BL，不含 9008 刷写功能。
+2. 获取 Root 固定只尝试一次；失败后禁止连续点击，请等手机稳定 1-2 分钟后再手动试一次。
+3. 开启无线调试(tcpip)或恢复 USB 模式会重启手机 adbd，导致当前临时 Root 守护退出；
+   切换后需要重新运行「1.获取Root」。
+4. 临时 Root 重启手机后失效；重启、切换 ADB 模式、拔线重连异常后请重新体检并获取 Root。
+5. 隐藏、模块、备份恢复等功能都依赖临时 Root；未获取 Root 时请先运行 1.获取Root。
+6. 本项目以 AGPL-3.0 开源发布（见 LICENSE）；完整说明、免责声明与测试记录见 README.md、
+   DISCLAIMER.md、docs\TESTING.md。
+
+二、运行要求与前置文件
+- Windows 10/11，系统自带 Windows PowerShell 5.1 或 PowerShell 7。
+- 手机为 NX701J，系统在已验证基线内（工具箱内「OTA守卫检查」可核对）：
+  MyOS14.5.20_NX701J / Android 14 / 内核 5.10.226 / 安全补丁 2025-08-01。
+- 手机开启开发者选项与 USB 调试；首次连接电脑时在手机上点“允许 USB 调试”。
+- 解压路径不要包含空格和英文括号，例如可放在 D:\Z40pro工具箱\。
+- 驱动：Windows 10/11 一般可自动识别 ADB；如设备管理器出现感叹号，请先安装手机 ADB 驱动。
+- 前置文件 lspriv_test：因授权原因不随本包分发，需按 README.md 或配套仓库
+  https://github.com/PRTS168/nubia-Z40Pro-temproot 的说明从官方渠道获取，校验后放到
+  bin\payload\lspriv_test：
+    MD5     = bcef5ced145698cbd660f7e4b13bb36a
+    SHA-256 = ce56457656833d4cba6e72e3b2249f5aa7c67310957a9b31d5a10ba0550830bf
+    大小    = 244088 字节
+
+三、启动
+解压后用资源管理器双击「Z40pro工具箱.bat」。
+脚本会自动设置 936 代码页、71 列窗口宽度、主题色和便携 ADB 环境变量，并创建临时目录。
+启动后按提示输入序号回车即可。首次启动会自动检查文件完整性、PowerShell 与 ADB。
+
+四、主菜单功能说明
+主菜单：
+  1.获取Root            2.环境隐藏
+  3.模块管理            4.管理面板
+  5.环境体检            6.安全维护
+  7.备份恢复配置        8.抓取诊断日志
+  11.无线调试           12.安装APK
+  13.adb投屏            14.截图到电脑
+  15.实时日志           16.命令行
+  A.打开备份文件夹      B.选择机型
+  C.使用说明            D.更换主题
+  E.关于Z40pro工具箱
+
+1.获取Root
+- 先连接手机并确认 USB 调试已授权，并已按 README 放置并校验 bin\payload\lspriv_test。
+- 若缺少 lspriv_test，本功能会在动手机前直接拒绝并提示，不会继续提权。
+- 选项 2「仅检查Root状态」只读显示 Root、getenforce 与四个守护进程 PID。
+- 选项 1「开始获取Root」会先读取设备信息并强制校验机型必须为 NX701J；型号不符会阻止提权。
+- 提权过程会打开实时日志窗口；成功后自动校验 uid=0、守护进程与隐藏模块状态。
+- 一次提权失败请勿连点。
+
+2.环境隐藏
+- 入口先显示隐藏模块状态、守护 PID、总开关、隐藏项目、白名单与日志大小。
+- 1.开启/关闭环境隐藏：切换总开关 enabled，约 1 秒热生效。
+- 2.隐藏项目开关：分别切换 su 挂载(overlay)、SELinux 状态、临时目录文件三项。
+- 3.管理白名单应用：
+  * 内置白名单 org.temproot.manager 固定生效且不可移除；管理器自身始终不受隐藏影响。
+  * 可按包名添加额外白名单；多个包名用英文逗号分隔。白名单应用会看到真实 Root 状态，
+    请只添加确有需要的应用，不要随意把检测软件加入白名单。
+  * 添加时会检查包名格式，并提示当前设备是否检测到该包已安装。
+  * 白名单修改后约 1 秒热加载，无需重启手机。
+- 4.隐藏配置详情：查看 /data/adb/temproot_hide/config 原始内容。
+- 5.查看隐藏日志：查看隐藏守护最近 60 行日志。
+- 6.重启隐藏服务：仅重启 temproot_hide 守护，不影响 rootd4/watchdog/moduled；重启瞬间
+  隐藏会短暂失效约 1-2 秒，请勿在此期间启动检测软件。
+- 7.恢复默认配置：恢复为总开关开、三项隐藏全开、白名单仅内置管理器。
+
+3.模块管理
+- 列表会区分 [核心] / [受管] / [旧式] 模块，并显示运行状态和 PID。
+- 核心模块 temproot_hide、moduled_runtime 禁止启用/禁用、重启、卸载、覆盖安装。
+- 1.启用/禁用模块：受管模块调用 moduled 热启用/热禁用；旧式模块写入/删除 disable 文件，
+  下一次获取 Root 后生效。
+- 2.重启模块：仅支持受管模块热重启。
+- 3.安装模块(zip)：支持标准模块包（module.prop 位于 zip 根目录或单一顶层目录内）。
+  * 校验 module.prop 的 id 合法性；拒绝核心模块 id 和已存在的同 id 模块。
+  * 防 zip-slip 路径越界；限制压缩包 64MB、解压后 100MB、最多 3000 个文件。
+  * 解压校验后通过 adb push 到 /data/local/tmp/z40_modstage，再由 Root 拷贝到
+    /data/adb/modules/<id>，设置 0:0 属主与合适权限。
+  * 受管模块安装后自动刷新 moduled 并显示状态；旧式模块提示下次获取 Root 生效。
+- 4.卸载模块：核心模块会被拒绝；受管模块先停止再删除目录并刷新 moduled。
+- 5.查看模块日志：受管模块读 /data/adb/moduled/logs/<id>.log；旧式模块尝试读取
+  /data/local/tmp/modules.log 中相关行。
+
+4.管理面板
+- 显示手机端管理器版本(当前 v2.8/versionCode 10)与 Root 授权应用列表（UID 包名）。
+- 1.安装/更新管理面板：先校验并推送负载文件，再安装/覆盖 res\temproot-manager-v2.8.apk。
+- 2.仅校验/推送负载：不安装管理器，不执行提权；缺少第三方 lspriv_test 时会拒绝并提示。
+- 3.打开手机上的管理器。
+- Root 授权列表存放在 /data/local/tmp/rootd.allow，格式为「UID 包名」，修改后 rootd 即时生效。
+- 说明：管理器与临时 Root 套件的源码、内核适配及更新以配套仓库
+  https://github.com/PRTS168/nubia-Z40Pro-temproot 当前公开内容为准；本包所带 APK 为 v2.8。
+
+5.环境体检
+- 只读检查：本地负载 md5/sha256 与 manifest 是否一致、设备连接、开机完成、机型、内核、
+  OTA 指纹、安全补丁、电量、运行时间、Root 状态、su 注入、rootd4/watchdog、overlay 注入、
+  SELinux、moduled、调试日志、隐藏守护等。
+- 开源包未放置第三方 lspriv_test 时，「本地负载」会给出 [WARN] 提示，其余项目正常检查；
+  放置并校验通过后全部为 [PASS]。
+- 全部通过显示「体检通过」；异常项会标出 [失败]/[警告]，请按提示定位。
+
+6.安全维护
+- 关闭 rootd 调试日志、清理残留测试进程、截断超限日志、刷新模块运行时。
+- 不会结束 rootd4/watchdog/moduled/temproot-hide，不改系统分区、模块配置与 Root 授权。
+
+7.备份恢复配置
+- 1.备份当前配置：备份隐藏配置、Root 授权表、备份说明到 bin\res\NX701J\bak\config_时间。
+- 2.恢复配置：从已有 config_时间 备份文件夹恢复；会先校验配置键/值/授权表格式，
+  再把当前配置另存为 pre_restore_时间_* 文件，原子写入后回读校验；rootd 授权即时生效。
+- 3.保存状态快照 / 4.对比状态快照：对比当前配置与最近快照（或使用指定快照）。
+- 5.OTA守卫检查：核对机型、内核、安全补丁、OTA 指纹是否仍在已验证基线内。
+
+8.抓取诊断日志
+- 只读采集设备、内核、Root 守护、隐藏配置、模块列表与日志尾部，打包到 bin\forensics，
+  不向任何服务器上传。抓取结果可能包含应用包名与 UID，分享前请自行确认并脱敏。
+
+11.无线调试（USB/无线模式）
+- 1.检查ADB连接：列出当前 ADB 设备与序列号。
+- 2.开启无线调试(tcpip 5555，需 USB)：会重启 adbd，临时 Root 守护会退出，需要重新获取 Root。
+  手机未连 Wi-Fi 时会失败，请先连接 Wi-Fi。
+- 3.连接无线设备：输入手机 IP 或 IP:端口，默认端口 5555。
+- 4.配对无线调试(Android 11+)：输入手机无线调试页显示的 IP、配对端口、6 位配对码。
+- 5.断开无线连接：输入 IP:端口，留空则断开全部无线连接。
+- 6.恢复USB模式：执行 adb usb 重启 adbd，之后需重新获取 Root。
+
+12.安装APK
+- 通过文件选择框选 apk，使用 adb install -r 覆盖安装并保留数据；路径不能包含空格或英文括号。
+
+13.adb投屏
+- 调用便携 scrcpy 打开投屏窗口，支持鼠标键盘操作；默认关闭音频；日志在 bin\log\scrcpy.log。
+
+14.截图到电脑
+- 用 adb screencap 截图并保存到 bin\res\NX701J\screenshots\screenshot_时间.png；
+  中间文件 /sdcard/z40pro_shot_tmp.png 完成后会删除，不写入手机相册。
+
+15.实时日志
+- 1.打开实时日志监控窗口：跟随查看当前工具箱启动日志。
+- 2.抓取手机logcat到日志文件：保存最近 400 行到 bin\logs\logcat_时间.log。
+- 3.打开工具箱日志文件夹：打开 bin\log。
+
+16.命令行
+- 内置命令：
+  cc   检查 ADB 连接                  sh   进入 ADB Shell
+  su   进入 Root Shell               cfg  显示配置信息
+  kil  结束 ADB 进程                  mmc  启动设备管理器
+  cls  清空屏幕                      back 返回主菜单（exit 同）
+- 其他任意命令会写入 bin\tmp\cmd.bat 后作为批处理执行，已配置便携 ADB 与工具 PATH。
+
+B.选择机型
+- 当前仅适配 NX701J（Z40 Pro / Axon40 Ultra）；请勿使用其他机型。
+D.更换主题
+- 支持默认/经典/乌班图/抖音黑客/流金/DOS/过年好 7 套主题；先弹出主题预览窗口，
+  确认使用后保存到 conf\user.bat，重新打开脚本生效。
+E.关于
+- 版本、功能列表、声明、许可与参考框架致谢（BFF，gitee.com/mouzei/bff，AGPL-3.0）。
+
+五、目录结构
+Z40pro工具箱.bat           单入口主脚本（所需功能全部从这里进入）
+README.md                  项目说明（配套仓库、前置文件、功能、许可与致谢）
+使用说明.txt               本说明
+LICENSE                    GNU AGPL-3.0 许可证全文
+DISCLAIMER.md              免责声明
+THIRD_PARTY_NOTICES.md     第三方组件与许可声明
+assets\                    项目横幅等静态资源
+docs\TESTING.md            公开测试记录
+licenses\                  第三方许可证全文（Apache-2.0 / GPL-2.0 / GPL-3.0）
+bin\framework.bat          界面框架（主题、日志窗口、启动检查）
+bin\input.bat / sel.bat    统一输入与文件/文件夹选择
+bin\chkdev.bat             设备连接检查
+bin\z40ext.bat/.ps1        扩展引擎（隐藏/模块/备份/诊断等）
+bin\pc_toolbox.ps1         主引擎（提权编排/体检/部署/安全维护）
+bin\pc_root.ps1            单次提权脚本
+bin\manifest.json          基线、负载哈希与配置清单
+bin\conf\                  配置（user.bat 保存机型与主题）
+bin\payload\               临时 Root 负载（不含第三方 lspriv_test，见其中 README.txt）
+bin\res\                   管理器 APK、NX701J 备份与截图目录
+bin\tool\Windows\          便携 adb、busybox、ECHOC、Notepad3、scrcpy 等
+bin\log\logs\tmp\          运行日志与临时文件
+bin\forensics\snapshots\   诊断包与配置快照
+
+六、常见问题
+1. 启动提示找不到 PowerShell：请确认系统有 Windows PowerShell 5.1（C:\Windows\System32\
+   WindowsPowerShell\v1.0\powershell.exe）或安装 PowerShell 7。
+2. 设备未连接/未授权：检查数据线、USB 调试开关，并在手机上确认“允许 USB 调试”弹窗；
+   可在 11.无线调试 -> 检查ADB连接 或 16.命令行 -> cc 快速确认。
+3. 提示缺少 lspriv_test：本包出于授权原因不附带该第三方文件。请按 README.md 获取并校验后
+   放到 bin\payload\lspriv_test，再重新运行 1.获取Root 或 4.管理面板。
+4. 提权失败：不要连点；等待 1-2 分钟，确认机型/内核/OTA 基线（5.环境体检、7.OTA守卫）后再试一次。
+5. 环境隐藏不生效或被检测：先确认 1.获取Root 已就绪；再看 2.环境隐藏 第一条状态与总开关；
+   查看隐藏日志；必要时重启隐藏服务。隐藏与检测是持续对抗过程，不保证通过所有检测；
+   不要随意把检测软件加入白名单（白名单应用会看到真实 Root）。
+6. 管理器显示“未检测到 Root”或授权不弹窗：可直接在管理器 App 内授权；授权列表可在
+   4.管理面板 中查看，或通过 7.备份恢复配置 备份/恢复。该现象不影响工具箱其他功能。
+7. 模块安装失败：确认 zip 内 module.prop 在根目录或单一顶层目录；确认 id 未与已有模块重复；
+   核心模块 id 会被拒绝；过大或文件过多的包会被拒绝。
+8. 无线模式后 Root 状态失效：这是 adbd 重启导致的正常现象，请重新运行 1.获取Root。
+9. 日志位置：工具箱启动日志在 bin\log，手机 logcat 与体检日志在 bin\logs，诊断包在 bin\forensics。
+10. 请始终在真实 CMD 窗口（双击 bat）中运行，不要在 PowerShell ISE 或重定向 stdin 的自动化
+    环境中运行；本脚本依赖真实控制台的暂停按键与 ECHOC 彩色输出。
+11. 开源许可与再分发：本项目以 AGPL-3.0 发布；修改或再分发请遵守 LICENSE，并保留
+    THIRD_PARTY_NOTICES.md 中的第三方声明。
+
+七、致谢
+界面框架、主题配色与日志窗口机制参考 BFF（gitee.com/mouzei/bff，作者：酷安@某贼，AGPL-3.0）。
+随包便携工具包含 Android SDK Platform-Tools（adb）、scrcpy、Notepad3、BusyBox 等第三方组件，
+版权归各自作者所有，详见 THIRD_PARTY_NOTICES.md 与 licenses\。
+本工具箱仅供个人学习、安全研究与已授权设备维护使用，永久免费，禁止倒卖。
