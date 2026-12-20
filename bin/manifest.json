@@ -47,6 +47,6 @@
     "bootstrap_dir": "/data/adb/modules/moduled_runtime"
   },
   "core_files": {
-    "pc_root.ps1": "53e44652174ab3def8ed1374b7234d5cc51dd932ccb96d3fa150474e3087781f"
+    "pc_root.ps1": "77e9fe730b531e8495bf0b2d30747386ba05616075d6fecd4ec830b8d462248d"
   }
 }

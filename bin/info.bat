@@ -98,20 +98,53 @@ ECHOC {%c_e%}9008读取设备信息失败. {%c_h%}按任意键重试...{%c_i%}{\n}& call log %
 SETLOCAL
 set logger=info.bat-adb
 call log %logger% I 开始读取ADB设备信息
+:ADB-0
+set "adb_serial="
+set "adb_anyusb="
+set "adb_anywireless="
+set "adb_matchusb="
+set "adb_matchwireless="
+for /f "skip=1 tokens=1,2" %%a in ('adb.exe devices 2^>nul') do (
+    if "%%b"=="device" call :ADB-PICK %%a
+)
+if defined adb_matchusb set "adb_serial=%adb_matchusb%"
+if not defined adb_serial if defined adb_matchwireless set "adb_serial=%adb_matchwireless%"
+if not defined adb_serial if defined adb_anyusb set "adb_serial=%adb_anyusb%"
+if not defined adb_serial if defined adb_anywireless set "adb_serial=%adb_anywireless%"
+if not defined adb_serial (
+    ECHOC {%c_e%}未发现已授权的ADB设备. {%c_h%}按任意键重试...{%c_i%}{\n}& call log %logger% E 未发现已授权的ADB设备& pause>nul & ECHO.重试... & goto ADB-0
+)
+set "adbcmd=adb.exe -s %adb_serial%"
 :ADB-1
 set product=
-for /f %%a in ('adb.exe shell getprop ro.product.device') do set product=%%a
-if "%product%"=="" call log %logger% E ro.product.device读取失败& ECHOC {%c_e%}ro.product.device读取失败. {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-1
+for /f "delims=" %%a in ('%adbcmd% shell getprop ro.product.model') do set product=%%a
+if "%product%"=="" call log %logger% E ro.product.model读取失败& ECHOC {%c_e%}ro.product.model读取失败(设备:%adb_serial%). {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-0
 set androidver=
-for /f %%a in ('adb.exe shell getprop ro.build.version.release') do set androidver=%%a
-if "%androidver%"=="" call log %logger% E ro.build.version.release读取失败& ECHOC {%c_e%}ro.build.version.release读取失败. {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-1
+for /f "delims=" %%a in ('%adbcmd% shell getprop ro.build.version.release') do set androidver=%%a
+if "%androidver%"=="" call log %logger% E ro.build.version.release读取失败& ECHOC {%c_e%}ro.build.version.release读取失败. {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-0
 set sdkver=
-for /f %%a in ('adb.exe shell getprop ro.build.version.sdk') do set sdkver=%%a
-if "%sdkver%"=="" call log %logger% E ro.build.version.sdk读取失败& ECHOC {%c_e%}ro.build.version.sdk读取失败. {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-1
-call log %logger% I 读取到ADB设备信息:product:%product%.androidver:%androidver%.sdkver:%sdkver%
-ENDLOCAL & set info__adb__product=%product%& set info__adb__androidver=%androidver%& set info__adb__sdkver=%sdkver%
+for /f "delims=" %%a in ('%adbcmd% shell getprop ro.build.version.sdk') do set sdkver=%%a
+if "%sdkver%"=="" call log %logger% E ro.build.version.sdk读取失败& ECHOC {%c_e%}ro.build.version.sdk读取失败. {%c_h%}按任意键重试...{%c_i%}{\n}& pause>nul & ECHO.重试... & goto ADB-0
+call log %logger% I 读取到ADB设备信息:serial:%adb_serial%.model:%product%.androidver:%androidver%.sdkver:%sdkver%
+ENDLOCAL & set info__adb__serial=%adb_serial%& set info__adb__product=%product%& set info__adb__androidver=%androidver%& set info__adb__sdkver=%sdkver%
 goto :eof
 
+:ADB-PICK
+set "s=%~1"
+set "isusb=1"
+echo.%s% | findstr ":" >nul
+if not errorlevel 1 set "isusb=0"
+echo.%s% | findstr /B "adb-" >nul
+if not errorlevel 1 set "isusb=0"
+echo.%s% | findstr /B "emulator-" >nul
+if not errorlevel 1 set "isusb=0"
+if "%isusb%"=="1" if not defined adb_anyusb set "adb_anyusb=%s%"
+if "%isusb%"=="0" if not defined adb_anywireless set "adb_anywireless=%s%"
+set "m="
+for /f "delims=" %%m in ('adb.exe -s %s% shell getprop ro.product.model 2^>nul') do set "m=%%m"
+if /i "%m%"=="%model%" if "%isusb%"=="1" if not defined adb_matchusb set "adb_matchusb=%s%"
+if /i "%m%"=="%model%" if "%isusb%"=="0" if not defined adb_matchwireless set "adb_matchwireless=%s%"
+goto :eof
 
 :FASTBOOT
 SETLOCAL

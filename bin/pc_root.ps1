@@ -56,6 +56,10 @@ function Get-OnlineSerials {
     return $res
 }
 
+function Test-UsbLikeSerial([string]$s) {
+    return ($s -notmatch ':' -and $s -notmatch '^adb-' -and $s -notmatch '_adb-tls-connect' -and $s -notmatch '^emulator-')
+}
+
 function Select-Device([int]$waitSec = 0) {
     $deadline = (Get-Date).AddSeconds($waitSec)
     while ($true) {
@@ -65,8 +69,18 @@ function Select-Device([int]$waitSec = 0) {
         } else {
             if ($ser.Count -eq 1) { $script:Serial = $ser[0]; return $true }
             if ($ser.Count -gt 1) {
-                $usbOnly = @($ser | Where-Object { $_ -notmatch ':' -and $_ -notmatch '^emulator-' })
-                if ($usbOnly.Count -eq 1) { $script:Serial = $usbOnly[0]; return $true }
+                if ($env:Z40PRO_SERIAL -and ($ser -contains $env:Z40PRO_SERIAL)) { $script:Serial = $env:Z40PRO_SERIAL; return $true }
+                # 多设备：优先选择型号为 NX701J 的设备，同型号多连接时优先 USB
+                $target = @()
+                foreach ($s in $ser) {
+                    $m = ((& $script:Adb -s $s shell getprop ro.product.model 2>$null | Out-String).Trim())
+                    if ($m -eq 'NX701J') { $target += $s }
+                }
+                $tusb = @($target | Where-Object { Test-UsbLikeSerial $_ })
+                if ($tusb.Count -eq 1) { $script:Serial = $tusb[0]; return $true }
+                if ($tusb.Count -eq 0 -and $target.Count -eq 1) { $script:Serial = $target[0]; return $true }
+                $usb = @($ser | Where-Object { Test-UsbLikeSerial $_ })
+                if ($usb.Count -eq 1) { $script:Serial = $usb[0]; return $true }
                 Log ("[x] multiple devices online: " + ($ser -join ', ') + " ; pass -Serial <id>") 'Red'
                 return $false
             }
@@ -76,7 +90,6 @@ function Select-Device([int]$waitSec = 0) {
         & $script:Adb start-server 2>$null | Out-Null
     }
 }
-
 function Sh([string]$cmd) {
     $out = & $script:Adb -s $script:Serial shell $cmd 2>&1
     return (($out | Out-String).Trim())
@@ -201,6 +214,8 @@ Log "=== PC one-click temporary root (NX701J / 5.10.226) ===" 'Cyan'
 if (-not (Select-Device 45)) { Log "[x] no authorized device online after 45s. Check USB debugging/adb authorization; if the phone is black, hold Power 10-15s to force reboot." 'Red'; exit 1 }
 if (-not (Wait-BootComplete 90)) { Log "[x] device is visible to adb but sys.boot_completed!=1 within 90s; wait for Android to finish booting or force reboot if stuck." 'Red'; exit 1 }
 Log ("[*] device: {0}" -f $script:Serial) 'Cyan'
+$devModel = (Sh 'getprop ro.product.model').Trim()
+if ($devModel -ne 'NX701J') { Log ("[x] device model mismatch: {0} != NX701J; abort" -f $devModel) 'Red'; exit 1 }
 
 # Fast path: root already active, no payload work and no exploit.
 if (Test-Root) {

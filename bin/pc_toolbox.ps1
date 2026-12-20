@@ -79,6 +79,10 @@ function Get-Serials {
     return $res
 }
 
+function Test-UsbLikeSerial([string]$s) {
+    return ($s -notmatch ':' -and $s -notmatch '^adb-' -and $s -notmatch '_adb-tls-connect' -and $s -notmatch '^emulator-')
+}
+
 function Select-Device([int]$waitSec = 0) {
     $deadline = (Get-Date).AddSeconds($waitSec)
     while ($true) {
@@ -88,18 +92,27 @@ function Select-Device([int]$waitSec = 0) {
         } else {
             if ($ser.Count -eq 1) { $script:Serial = $ser[0]; return $true }
             if ($ser.Count -gt 1) {
-                $usb = @($ser | Where-Object { $_ -notmatch ':' -and $_ -notmatch '^emulator-' })
-                if ($usb.Count -eq 1) { $script:Serial = $usb[0]; return $true }
                 if ($env:Z40PRO_SERIAL -and ($ser -contains $env:Z40PRO_SERIAL)) { $script:Serial = $env:Z40PRO_SERIAL; return $true }
+                # 多设备：优先选择型号为 NX701J 的设备，同型号多连接时优先 USB
+                $target = @()
+                foreach ($s in $ser) {
+                    $m = ((& $script:Adb -s $s shell getprop ro.product.model 2>$null | Out-String).Trim())
+                    if ($m -eq 'NX701J') { $target += $s }
+                }
+                $tusb = @($target | Where-Object { Test-UsbLikeSerial $_ })
+                if ($tusb.Count -eq 1) { $script:Serial = $tusb[0]; return $true }
+                if ($tusb.Count -eq 0 -and $target.Count -eq 1) { $script:Serial = $target[0]; return $true }
+                $usb = @($ser | Where-Object { Test-UsbLikeSerial $_ })
+                if ($usb.Count -eq 1) { $script:Serial = $usb[0]; return $true }
                 Say ("[x] 发现多台设备: {0}，请用 -Serial 指定（或设置环境变量 Z40PRO_SERIAL）" -f ($ser -join ', ')) 'Red'
                 return $false
             }
         }
         if ((Get-Date) -ge $deadline) { return $false }
         Start-Sleep -Milliseconds 500
+
     }
 }
-
 function Sh([string]$cmd) {
     $out = & $script:Adb -s $script:Serial shell $cmd 2>&1
     return (($out | Out-String).Trim())
@@ -210,7 +223,9 @@ function Invoke-Root {
     if ($bad.Count -gt 0) { Say ("[x] 本地负载校验失败: {0}" -f ($bad -join ', ')) 'Red'; return 1 }
     if ($script:MissingLspriv) { Say "[x] 缺少第三方负载 bin\payload\lspriv_test。请按 README 的说明从官方渠道获取并校验后放入该位置，再重新运行。" 'Red'; return 1 }
     if (-not (Select-Device 30)) { Say "[x] 未发现设备（USB 或先经 W 菜单连接无线）" 'Red'; return 1 }
-    if ($script:Serial -match ':') {
+    $devModel = (Sh 'getprop ro.product.model').Trim()
+    if ($devModel -ne $script:Manifest.device.model) { Say ("[x] 机型不符: 当前 {0}，需要 {1}，已阻止提权" -f $devModel, $script:Manifest.device.model) 'Red'; return 1 }
+    if ($script:Serial -match ':|^adb-|_adb-tls-connect') {
         Say ("[!] 当前为无线连接（{0}）：全程需保持 Wi-Fi 稳定；提权仍固定单次尝试，建议条件允许时优先 USB。" -f $script:Serial) 'Yellow'
     }
     $rootScript = Join-Path $script:Root 'pc_root.ps1'

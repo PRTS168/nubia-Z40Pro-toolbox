@@ -32,28 +32,45 @@ function Initialize-Adb {
     return $false
 }
 
-function Select-Device([int]$WaitSec = 0) {
-    $deadline = (Get-Date).AddSeconds($WaitSec)
+function Get-Serials {
+    $lines = & $script:Adb devices 2>$null
+    $res = @()
+    foreach ($l in $lines) { if ($l -match '^(\S+)\s+device(\s|$)') { $res += $Matches[1] } }
+    return $res
+}
+
+function Test-UsbLikeSerial([string]$s) {
+    return ($s -notmatch ':' -and $s -notmatch '^adb-' -and $s -notmatch '_adb-tls-connect' -and $s -notmatch '^emulator-')
+}
+
+function Select-Device([int]$waitSec = 0) {
+    $deadline = (Get-Date).AddSeconds($waitSec)
     while ($true) {
-        $lines = & $script:Adb devices 2>$null
-        $sers = @()
-        foreach ($l in $lines) {
-            if ($l -match '^(\S+)\s+device(\s|$)') { $sers += $Matches[1] }
-        }
-        if ($script:Serial -and ($sers -contains $script:Serial)) { return $true }
-        if ($sers.Count -eq 1) { $script:Serial = $sers[0]; return $true }
-        if ($sers.Count -gt 1) {
-            $usb = @($sers | Where-Object { $_ -notmatch ':' -and $_ -notmatch '^emulator-' })
-            if ($usb.Count -eq 1) { $script:Serial = $usb[0]; return $true }
-            if ($env:Z40PRO_SERIAL -and ($sers -contains $env:Z40PRO_SERIAL)) { $script:Serial = $env:Z40PRO_SERIAL; return $true }
-            Write-Err ("发现多台ADB设备: " + ($sers -join ', ') + "。请只保留一台，或设置环境变量 Z40PRO_SERIAL。")
-            return $false
+        $ser = @(Get-Serials)
+        if ($script:Serial) {
+            if ($ser -contains $script:Serial) { return $true }
+        } else {
+            if ($ser.Count -eq 1) { $script:Serial = $ser[0]; return $true }
+            if ($ser.Count -gt 1) {
+                if ($env:Z40PRO_SERIAL -and ($ser -contains $env:Z40PRO_SERIAL)) { $script:Serial = $env:Z40PRO_SERIAL; return $true }
+                $target = @()
+                foreach ($s in $ser) {
+                    $m = ((& $script:Adb -s $s shell getprop ro.product.model 2>$null | Out-String).Trim())
+                    if ($m -eq 'NX701J') { $target += $s }
+                }
+                $tusb = @($target | Where-Object { Test-UsbLikeSerial $_ })
+                if ($tusb.Count -eq 1) { $script:Serial = $tusb[0]; return $true }
+                if ($tusb.Count -eq 0 -and $target.Count -eq 1) { $script:Serial = $target[0]; return $true }
+                $usb = @($ser | Where-Object { Test-UsbLikeSerial $_ })
+                if ($usb.Count -eq 1) { $script:Serial = $usb[0]; return $true }
+                Write-Err ("发现多台ADB设备: " + ($ser -join ', ') + "。请只保留一台，或设置环境变量 Z40PRO_SERIAL。")
+                return $false
+            }
         }
         if ((Get-Date) -ge $deadline) { return $false }
         Start-Sleep -Milliseconds 400
     }
 }
-
 function Need-Device([int]$WaitSec = 3) {
     if (-not (Initialize-Adb)) { exit 1 }
     if (-not (Select-Device $WaitSec)) {
